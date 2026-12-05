@@ -111,4 +111,21 @@ void main() {
     expect(find.text('08:30 + 01:45'), findsOneWidget);
     expect(find.text('10:15'), findsWidgets);
   });
+
+  testWidgets('display panel is taller than compact keypad on portrait phone', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const TimeCalculatorApp());
+
+    final displaySize = tester.getSize(find.byKey(const Key('display_panel')));
+    final keypadSize = tester.getSize(find.byKey(const Key('keypad_panel')));
+    final key5Size = tester.getSize(find.byKey(const Key('key_5')));
+
+    expect(displaySize.height, greaterThan(keypadSize.height));
+    expect(key5Size.height, lessThanOrEqualTo(key5Size.width));
+  });
 }

@@ -136,29 +136,50 @@ class _TimeCalculatorScreenState extends State<TimeCalculatorScreen> {
             constraints: const BoxConstraints(maxWidth: 480),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    flex: 35,
-                    child: _DisplayPanel(state: state),
-                  ),
-                  const SizedBox(height: 16),
-                  Expanded(
-                    flex: 65,
-                    child: _KeypadPanel(
-                      pendingOperator: state.pendingOperator,
-                      onDigit: (digit) =>
-                          _apply(() => _controller.inputDigit(digit)),
-                      onColon: () => _apply(_controller.inputColon),
-                      onBackspace: () => _apply(_controller.backspace),
-                      onClear: () => _apply(_controller.clear),
-                      onOperator: (op) =>
-                          _apply(() => _controller.selectOperator(op)),
-                      onEquals: () => _apply(_controller.evaluate),
-                    ),
-                  ),
-                ],
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final availableWidth = constraints.maxWidth;
+                  final availableHeight = constraints.maxHeight;
+                  const double spacing = 16;
+                  final double usableHeight =
+                      (availableHeight - spacing).clamp(0.0, double.infinity);
+
+                  final double idealKeypadHeight = availableWidth * 0.86;
+                  final double minKeypadHeight = usableHeight * 0.40;
+                  final double maxKeypadHeight = usableHeight * 0.50;
+                  final double keypadHeight = idealKeypadHeight.clamp(
+                    minKeypadHeight,
+                    maxKeypadHeight,
+                  );
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _DisplayPanel(
+                          key: const Key('display_panel'),
+                          state: state,
+                        ),
+                      ),
+                      const SizedBox(height: spacing),
+                      SizedBox(
+                        key: const Key('keypad_panel'),
+                        height: keypadHeight,
+                        child: _KeypadPanel(
+                          pendingOperator: state.pendingOperator,
+                          onDigit: (digit) =>
+                              _apply(() => _controller.inputDigit(digit)),
+                          onColon: () => _apply(_controller.inputColon),
+                          onBackspace: () => _apply(_controller.backspace),
+                          onClear: () => _apply(_controller.clear),
+                          onOperator: (op) =>
+                              _apply(() => _controller.selectOperator(op)),
+                          onEquals: () => _apply(_controller.evaluate),
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
           ),
@@ -169,7 +190,7 @@ class _TimeCalculatorScreenState extends State<TimeCalculatorScreen> {
 }
 
 class _DisplayPanel extends StatelessWidget {
-  const _DisplayPanel({required this.state});
+  const _DisplayPanel({super.key, required this.state});
 
   final TimeCalculatorState state;
 
@@ -185,7 +206,7 @@ class _DisplayPanel extends StatelessWidget {
         hasError ? colorScheme.error : colorScheme.onSurfaceVariant;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(24),
@@ -215,7 +236,7 @@ class _DisplayPanel extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           Flexible(
             child: Align(
               alignment: Alignment.centerRight,
@@ -227,7 +248,7 @@ class _DisplayPanel extends StatelessWidget {
                   key: const Key('main_display'),
                   maxLines: 1,
                   style: textTheme.displayLarge?.copyWith(
-                    fontSize: 56,
+                    fontSize: 64,
                     fontWeight: FontWeight.w500,
                     letterSpacing: 1.5,
                     color: state.isPlaceholder
@@ -239,7 +260,7 @@ class _DisplayPanel extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           SizedBox(
             height: 22,
             child: Align(
